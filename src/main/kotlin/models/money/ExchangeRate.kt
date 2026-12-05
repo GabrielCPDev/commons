@@ -1,5 +1,7 @@
 package models.money
 
+import exceptions.CommonErrorCode
+import exceptions.InvalidValueException.Companion.ensure
 import java.math.BigDecimal
 
 data class ExchangeRate(
@@ -8,7 +10,7 @@ data class ExchangeRate(
     val rate: BigDecimal
 ) {
     init {
-        require(rate > BigDecimal.ZERO) { "Exchange rate must be positive" }
-        require(from != to) { "Exchange rate currencies must be different" }
+        ensure(rate > BigDecimal.ZERO, CommonErrorCode.INVALID_EXCHANGE_RATE) { "Exchange rate must be positive" }
+        ensure(from != to, CommonErrorCode.INVALID_EXCHANGE_RATE) { "Exchange rate currencies must be different" }
     }
 }

@@ -1,5 +1,7 @@
 package models
 
+import exceptions.CommonErrorCode
+import exceptions.InvalidValueException.Companion.ensure
 import java.security.SecureRandom
 import java.util.regex.Pattern
 
@@ -24,11 +26,11 @@ value class Password private constructor(val value: String) {
         }
 
         private fun validate(password: String) {
-            require(password.length >= MIN_LENGTH) { "Password must have at least $MIN_LENGTH characters" }
-            require(UPPERCASE.matcher(password).find()) { "Password must contain at least one uppercase letter" }
-            require(LOWERCASE.matcher(password).find()) { "Password must contain at least one lowercase letter" }
-            require(DIGIT.matcher(password).find()) { "Password must contain at least one digit" }
-            require(SPECIAL.matcher(password).find()) { "Password must contain at least one special character" }
+            ensure(password.length >= MIN_LENGTH, CommonErrorCode.PASSWORD_TOO_SHORT) { "Password must have at least $MIN_LENGTH characters" }
+            ensure(UPPERCASE.matcher(password).find(), CommonErrorCode.PASSWORD_MISSING_UPPERCASE) { "Password must contain at least one uppercase letter" }
+            ensure(LOWERCASE.matcher(password).find(), CommonErrorCode.PASSWORD_MISSING_LOWERCASE) { "Password must contain at least one lowercase letter" }
+            ensure(DIGIT.matcher(password).find(), CommonErrorCode.PASSWORD_MISSING_DIGIT) { "Password must contain at least one digit" }
+            ensure(SPECIAL.matcher(password).find(), CommonErrorCode.PASSWORD_MISSING_SPECIAL_CHARACTER) { "Password must contain at least one special character" }
         }
 
         fun fromHash(hash: String): Password = Password(hash)

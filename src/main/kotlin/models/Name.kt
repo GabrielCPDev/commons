@@ -1,14 +1,17 @@
 package models
 
+import exceptions.CommonErrorCode
+import exceptions.InvalidValueException.Companion.ensure
+
 class Name private constructor(val value: String) {
 
     val shortValue: String
         get() = buildShortValue()
 
     init {
-        require(value.isNotBlank()) { "Name cannot be empty" }
-        require(value.length >= 3) { "Name must have at least 3 characters" }
-        require(value.length <= 255) { "Name cannot exceed 255 characters" }
+        ensure(value.isNotBlank(), CommonErrorCode.REQUIRED_FIELD) { "Name cannot be empty" }
+        ensure(value.length >= 3, CommonErrorCode.NAME_TOO_SHORT) { "Name must have at least 3 characters" }
+        ensure(value.length <= 255, CommonErrorCode.NAME_TOO_LONG) { "Name cannot exceed 255 characters" }
     }
 
     private fun buildShortValue(): String {

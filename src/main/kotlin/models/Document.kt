@@ -1,5 +1,8 @@
 package commons
 
+import exceptions.CommonErrorCode
+import exceptions.InvalidValueException.Companion.ensure
+
 @JvmInline
 value class Document private constructor(val value: String) {
 
@@ -13,19 +16,17 @@ value class Document private constructor(val value: String) {
     companion object {
 
         fun of(raw: String): Document {
+            ensure(raw.isNotBlank(), CommonErrorCode.REQUIRED_FIELD) { "Document cannot be blank" }
             val digits = raw.filter { it.isDigit() }
 
-            require(digits.length == 11 || digits.length == 14) {
-                "Invalid document length"
-            }
-            require(!digits.all { it == digits.first() }) {
-                "Invalid document"
+            ensure(digits.length == 11 || digits.length == 14, CommonErrorCode.INVALID_DOCUMENT_LENGTH) {
+                "Document must have 11 (CPF) or 14 (CNPJ) digits"
             }
 
             if (digits.length == 11) {
-                require(isValidCPF(digits)) { "Invalid CPF" }
+                ensure(!digits.all { it == digits.first() } && isValidCPF(digits), CommonErrorCode.INVALID_CPF) { "Invalid CPF" }
             } else {
-                require(isValidCNPJ(digits)) { "Invalid CNPJ" }
+                ensure(!digits.all { it == digits.first() } && isValidCNPJ(digits), CommonErrorCode.INVALID_CNPJ) { "Invalid CNPJ" }
             }
 
             return Document(digits)

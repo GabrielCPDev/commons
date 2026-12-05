@@ -3,8 +3,8 @@ plugins {
     id("maven-publish")
 }
 
-group = "com.iggdrasil.shared"
-version = "1.0.46-SNAPSHOT"
+group = "com.gcsoftware.shared"
+version = "1.1.0"
 
 repositories {
     mavenCentral()

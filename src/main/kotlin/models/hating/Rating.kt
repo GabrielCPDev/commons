@@ -1,5 +1,7 @@
 package models.hating
 
+import exceptions.CommonErrorCode
+import exceptions.InvalidValueException.Companion.ensure
 import java.math.BigDecimal
 import java.math.RoundingMode
 
@@ -10,11 +12,9 @@ data class Rating private constructor(
 ) {
 
     init {
-        require(totalReviews >= 0) { "Total reviews cannot be negative" }
-        require(totalStars >= 0) { "Total stars cannot be negative" }
-        require(
-            totalReviews == 0 || totalStars >= totalReviews
-        ) { "Invalid rating state" }
+        ensure(totalReviews >= 0, CommonErrorCode.INVALID_RATING) { "Total reviews cannot be negative" }
+        ensure(totalStars >= 0, CommonErrorCode.INVALID_RATING) { "Total stars cannot be negative" }
+        ensure(totalReviews == 0 || totalStars >= totalReviews, CommonErrorCode.INVALID_RATING) { "Invalid rating state" }
     }
 
     fun add(stars: Stars): Rating =

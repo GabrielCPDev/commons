@@ -1,6 +1,7 @@
 package models
 
-import utils.InvalidQuantityException
+import exceptions.CommonErrorCode
+import exceptions.InvalidValueException.Companion.ensure
 import java.math.BigDecimal
 import java.math.RoundingMode
 
@@ -9,9 +10,7 @@ data class Quantity private constructor(
     val value: BigDecimal
 ) {
     init {
-        if (value < BigDecimal.ZERO) {
-            throw InvalidQuantityException("Quantity cannot be negative: $value")
-        }
+        ensure(value >= BigDecimal.ZERO, CommonErrorCode.NEGATIVE_QUANTITY) { "Quantity cannot be negative: $value" }
     }
 
     companion object {

@@ -1,5 +1,7 @@
 package models
 
+import exceptions.CommonErrorCode
+import exceptions.InvalidValueException.Companion.ensure
 import java.math.BigDecimal
 import java.math.RoundingMode
 
@@ -9,13 +11,13 @@ value class Percent private constructor(
 ) {
 
     init {
-        require(value >= BigDecimal.ZERO) {
+        ensure(value >= BigDecimal.ZERO, CommonErrorCode.PERCENT_OUT_OF_RANGE) {
             "Percent cannot be negative"
         }
-        require(value <= ONE_HUNDRED) {
+        ensure(value <= ONE_HUNDRED, CommonErrorCode.PERCENT_OUT_OF_RANGE) {
             "Percent cannot exceed 100"
         }
-        require(value.scale() <= 2) {
+        ensure(value.scale() <= 2, CommonErrorCode.PERCENT_TOO_MANY_DECIMALS) {
             "Percent supports up to 2 decimal places"
         }
     }

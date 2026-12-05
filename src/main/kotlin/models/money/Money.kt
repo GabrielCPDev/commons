@@ -1,5 +1,7 @@
 package models.money
 
+import exceptions.CommonErrorCode
+import exceptions.InvalidValueException.Companion.ensure
 import java.math.BigDecimal
 import java.math.RoundingMode
 
@@ -10,7 +12,7 @@ data class Money private constructor(
 ) {
 
     init {
-        require(amount.scale() <= currency.scale) {
+        ensure(amount.scale() <= currency.scale, CommonErrorCode.MONEY_TOO_MANY_DECIMALS) {
             "Money for ${currency.name} must have at most ${currency.scale} decimal places"
         }
     }
@@ -20,21 +22,21 @@ data class Money private constructor(
     fun isNegative(): Boolean = amount < BigDecimal.ZERO
 
     operator fun plus(other: Money): Money {
-        require(currency == other.currency) {
+        ensure(currency == other.currency, CommonErrorCode.CURRENCY_MISMATCH) {
             "Cannot add money with different currencies"
         }
         return of(amount.add(other.amount), currency)
     }
 
     operator fun minus(other: Money): Money {
-        require(currency == other.currency) {
+        ensure(currency == other.currency, CommonErrorCode.CURRENCY_MISMATCH) {
             "Cannot subtract money with different currencies"
         }
         return of(amount.subtract(other.amount), currency)
     }
 
     fun apply(rate: ExchangeRate): Money {
-        require(currency == rate.from) {
+        ensure(currency == rate.from, CommonErrorCode.CURRENCY_MISMATCH) {
             "Money currency ${currency.name} does not match rate source ${rate.from.name}"
         }
 
